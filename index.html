@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Programming — شرح الأكواد + اختبار (EN/AR)</title>
+<style>
+  :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+  body{margin:0;background:#0b1220;color:#e8eefc}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.95);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(255,255,255,.08);padding:14px 16px}
+  .wrap{max-width:1050px;margin:0 auto;padding:16px}
+  h1{margin:0 0 6px;font-size:18px}
+  .sub{opacity:.85;font-size:13px;line-height:1.5}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tab{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e8eefc;
+    padding:8px 10px;border-radius:999px;cursor:pointer;font-size:13px}
+  .tab.active{background:rgba(88,182,255,.16);border-color:rgba(88,182,255,.38)}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .title{margin:0 0 10px;font-size:15px}
+  .muted{opacity:.85}
+  pre{margin:0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.10);
+    background:rgba(0,0,0,.30);overflow:auto;font-size:12px;line-height:1.55}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+  .hint{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(255,255,255,.16);
+    background:rgba(255,255,255,.03);line-height:1.7}
+  .k{color:#9bd4ff;font-weight:700}
+  details{border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(0,0,0,.18);
+    padding:10px 12px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  .tiny{font-size:12px;opacity:.8}
+  .q{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);margin-bottom:10px}
+  .q h3{margin:0 0 8px;font-size:14px;white-space:pre-line}
+  label.opt{display:block;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.10);
+    margin:6px 0;cursor:pointer;background:rgba(0,0,0,.18)}
+  label.opt:hover{border-color:rgba(88,182,255,.45)}
+  .btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e8eefc;
+    padding:10px 12px;border-radius:12px;cursor:pointer;font-size:13px}
+  .btn.primary{background:rgba(88,182,255,.18);border-color:rgba(88,182,255,.45)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .ok{color:#9effc1}.bad{color:#ffb0b0}
+  footer{padding:16px;opacity:.75;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Secure Programming — شرح الأكواد + اختبار (English/Arabic)</h1>
+    <div class="sub">ملف واحد فقط — افتحيه في Chrome بعد فك الضغط. (No internet needed)</div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section class="card" id="content"></section>
+  <aside class="card" id="side"></aside>
+</main>
+
+<footer>إذا ما اشتغل: فكّي الضغط أولاً، ثم افتحي الملف داخل المجلد.</footer>
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+  const tabsEl = $("tabs"), contentEl = $("content"), sideEl = $("side");
+
+  function clear(el){ while(el.firstChild) el.removeChild(el.firstChild); }
+  function el(tag, attrs={}, ...kids){
+    const n=document.createElement(tag);
+    for(const [k,v] of Object.entries(attrs)){
+      if(k==="class") n.className=v;
+      else if(k==="html") n.innerHTML=v;
+      else if(k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k,v);
+    }
+    for(const kid of kids.flat()){
+      if(kid===null||kid===undefined) continue;
+      n.appendChild(typeof kid==="string"?document.createTextNode(kid):kid);
+    }
+    return n;
+  }
+
+  // ---------- Modules: code explanations ----------
+  const modules = [
+    {
+      id:"validation",
+      name:"شرح: Input Validation",
+      render(){
+        const root = el("div",{});
+        root.appendChild(el("h2",{class:"title"},"Input Validation — شرح الكود"));
+        root.appendChild(el("div",{class:"hint", html:
+          "<div><span class='k'>EN:</span> Input validation ensures data is safe and matches expected rules.</div>"+
+          "<div><span class='k'>AR:</span> التحقق من المدخلات يضمن أن البيانات آمنة وتطابق القواعد المتوقعة.</div>"
+        }));
+        root.appendChild(el("pre",{},`# Whitelist via Regex
+import re
+def is_valid_username(username):
+    pattern = r'^[a-zA-Z0-9_]{3,12}$'
+    return bool(re.match(pattern, username))
+
+# Data type + Range
+def validate_age(age):
+    return isinstance(age, int) and 0 <= age <= 120`));
+
+        root.appendChild(step("Regex: ^ و $",
+          "EN: ^ start of string, $ end of string (the whole string must match).",
+          "AR: ^ بداية النص و $ نهاية النص (يعني كل النص لازم يطابق القاعدة)."
+        ));
+        root.appendChild(step("Regex: [a-zA-Z0-9_]{3,12}",
+          "EN: Allowed characters are letters/digits/underscore; length must be 3–12.",
+          "AR: المسموح حروف/أرقام/_ فقط؛ والطول بين 3 و12."
+        ));
+        root.appendChild(step("bool(re.match(...))",
+          "EN: re.match returns a match object or None; bool() converts it to True/False.",
+          "AR: re.match ترجع تطابق أو None؛ و bool يحولها True/False."
+        ));
+        root.appendChild(step("isinstance(age, int) and 0<=age<=120",
+          "EN: Checks age is an integer AND inside the range.",
+          "AR: يتحقق أن العمر عدد صحيح AND داخل المدى."
+        ));
+
+        return root;
+      },
+      side(){
+        return el("div",{class:"hint", html:
+          "<div class='k'>ملاحظة مهمة</div>"+
+          "<div>اكتبي: Whitelist ✅ أقوى من Blacklist ❌ لأن blacklist ممكن يتجاوزها المهاجم بسهولة.</div>"
+        });
+      }
+    },
+    {
+      id:"auth",
+      name:"شرح: Passwords & Lockout",
+      render(){
+        const root = el("div",{});
+        root.appendChild(el("h2",{class:"title"},"Passwords & Lockout — شرح الكود"));
+        root.appendChild(el("pre",{},`# Password hashing (idea)
+# store: hashed_password = bcrypt(password)
+# login: bcrypt_check(entered, stored_hash)
+
+# Lockout / Rate limiting (idea)
+failed_attempts[user] += 1
+if failed_attempts[user] >= 5:
+    lock_account(user)
+    sleep(2)  # slow down guessing`));
+
+        root.appendChild(step("Plaintext vs Hash",
+          "EN: Plaintext passwords are dangerous if the database leaks. Use hashing (bcrypt).",
+          "AR: تخزين كلمة المرور كنص خطير عند تسرب القاعدة. الحل: Hash باستخدام bcrypt."
+        ));
+        root.appendChild(step("Lockout after 5 tries",
+          "EN: Stops brute-force guessing by locking accounts or slowing requests.",
+          "AR: يوقف هجمات التخمين بقفل الحساب أو تقليل سرعة المحاولات."
+        ));
+        root.appendChild(step("sleep(2)",
+          "EN: Adds delay so attackers can’t try thousands of passwords per second.",
+          "AR: يضيف تأخير حتى لا يجرب المهاجم آلاف كلمات المرور بالثانية."
+        ));
+        return root;
+      },
+      side(){
+        return el("div",{class:"hint", html:
+          "<div class='k'>EN → AR</div>"+
+          "<div><b>Authentication</b> = Verification of identity (توثيق الهوية)</div>"+
+          "<div><b>Authorization</b> = Permissions/roles (الصلاحيات)</div>"
+        });
+      }
+    },
+    {
+      id:"errors",
+      name:"شرح: Errors & Logging",
+      render(){
+        const root = el("div",{});
+        root.appendChild(el("h2",{class:"title"},"Errors & Logging — شرح الكود"));
+        root.appendChild(el("pre",{},`try:
+    run_db_query()
+except Exception as e:
+    log_error(e)   # for developers
+    print("An error occurred. Please try again.")  # for users
+
+# Don't log raw user input (avoid log injection)`));
+
+        root.appendChild(step("Generic error message",
+          "EN: User messages should be generic to avoid leaking technical details.",
+          "AR: رسالة المستخدم لازم تكون عامة لتجنب تسريب تفاصيل تقنية."
+        ));
+        root.appendChild(step("Logging for developers",
+          "EN: Log details for developers, but avoid secrets and raw user input.",
+          "AR: سجلي التفاصيل للمطورين، لكن بدون أسرار وبدون مدخلات خام."
+        ));
+        root.appendChild(step("Log injection",
+          "EN: Attackers can inject fake log lines if you log raw input.",
+          "AR: المهاجم يقدر يحقن سطور مزيفة إذا سجلتي المدخلات الخام."
+        ));
+        return root;
+      },
+      side(){
+        return el("div",{class:"hint", html:
+          "<div class='k'>قاعدة حفظ</div>"+
+          "<div>User sees: generic message ✅</div>"+
+          "<div>Developer sees: logs ✅ (sanitized)</div>"
+        });
+      }
+    },
+    {
+      id:"quiz",
+      name:"اختبار (EN + AR)",
+      render(){ return renderQuiz(); },
+      side(){
+        return el("div",{class:"hint", html:
+          "<div class='k'>طريقة المذاكرة</div>"+
+          "<div>حلي الاختبار → راجعي أسباب الخطأ → أعيدي الاختبار.</div>"
+        });
+      }
+    }
+  ];
+
+  function step(title, en, ar){
+    const d = el("details",{});
+    d.appendChild(el("summary",{},title));
+    d.appendChild(el("div",{class:"tiny", html:`<div><span class="k">EN:</span> ${en}</div><div><span class="k">AR:</span> ${ar}</div>`}));
+    return d;
+  }
+
+  // ---------- Quiz ----------
+  const quiz = [
+    q("What is the main goal of input validation?",
+      "ما الهدف الأساسي من التحقق من المدخلات؟",
+      ["Increase UI colors","Ensure input is safe and follows rules","Make the program slower","Hide the database"],
+      ["زيادة ألوان الواجهة","التأكد أن الإدخال آمن ويمشي على القواعد","جعل البرنامج أبطأ","إخفاء قاعدة البيانات"],
+      1,
+      "Input validation ensures data is safe and matches expected rules.",
+      "التحقق من المدخلات يضمن أن البيانات آمنة وتطابق القواعد."
+    ),
+    q("Which validation approach is preferred?",
+      "أي أسلوب أفضل للتحقق؟",
+      ["Blacklist","Whitelist","Both are always equal","Neither is used"],
+      ["القائمة السوداء","القائمة البيضاء","دائمًا متساويات","لا تُستخدم"],
+      1,
+      "Whitelist allows only known-good input; it is harder to bypass.",
+      "القائمة البيضاء تسمح بالمسموح فقط؛ أصعب يتجاوزها المهاجم."
+    ),
+    q("In regex ^[a-zA-Z0-9]+$, what does + mean?",
+      "في التعبير ^[a-zA-Z0-9]+$ ماذا يعني + ؟",
+      ["Exactly zero","One or more","Only spaces","End of text"],
+      ["صفر بالضبط","واحد أو أكثر","مسافات فقط","نهاية النص"],
+      1,
+      "+ means one or more occurrences of the previous pattern.",
+      "+ يعني تكرار النمط السابق مرة أو أكثر."
+    ),
+    q("Why is plaintext password comparison dangerous?",
+      "لماذا مقارنة كلمة المرور نصيًا خطيرة؟",
+      ["It improves security","It exposes passwords if leaked","It prevents MFA","It blocks logging"],
+      ["تزيد الأمان","تكشف كلمات المرور إذا تسربت","تمنع MFA","تمنع التسجيل"],
+      1,
+      "If DB leaks, plaintext passwords are immediately usable.",
+      "إذا تسربت القاعدة، كلمات المرور النصية تُستخدم فورًا."
+    ),
+    q("Why should user-facing error messages be generic?",
+      "لماذا تكون رسائل الخطأ للمستخدم عامة؟",
+      ["To reveal database structure","To hide technical details from attackers","To slow down TLS","To bypass validation"],
+      ["لكشف بنية القاعدة","لإخفاء التفاصيل التقنية عن المهاجم","لإبطاء TLS","لتجاوز التحقق"],
+      1,
+      "Detailed errors leak information that helps attackers.",
+      "الأخطاء التفصيلية تسرب معلومات قد تفيد المهاجم."
+    )
+  ];
+
+  function q(enQ, arQ, enOpts, arOpts, ans, whyEn, whyAr){
+    return {enQ, arQ, enOpts, arOpts, ans, whyEn, whyAr};
+  }
+
+  function renderQuiz(){
+    const quizId = "quiz_" + Math.random().toString(16).slice(2);
+    const root = el("div",{});
+    root.appendChild(el("h2",{class:"title"},"English Quiz + Arabic Translation"));
+    const score = el("div",{class:"hint", id:quizId+"_score"},`Score: 0 / ${quiz.length}`);
+    root.appendChild(score);
+
+    quiz.forEach((item, i)=>{
+      const block = el("div",{class:"q"});
+      block.appendChild(el("h3",{},`${i+1}) ${item.enQ}
+— ${item.arQ}`));
+      item.enOpts.forEach((optEn, j)=>{
+        const text = `${optEn} — ${item.arOpts[j]}`;
+        const inp = el("input",{type:"radio", name:`${quizId}_q${i}`, value:String(j)});
+        block.appendChild(el("label",{class:"opt"}, inp, " ", text));
+      });
+      block.appendChild(el("div",{class:"explain", id:`${quizId}_e${i}`}));
+      root.appendChild(block);
+    });
+
+    const row = el("div",{class:"row"});
+    row.appendChild(el("button",{class:"btn primary", onclick:()=>grade(quizId)}, "Grade"));
+    row.appendChild(el("button",{class:"btn", onclick:()=>reset(quizId)}, "Reset"));
+    root.appendChild(row);
+    root.appendChild(el("div",{class:"hint tiny"}, "بعد التصحيح: ركزي على الأسئلة الغلط وراجعي سببها."));
+    return root;
+  }
+
+  function grade(quizId){
+    let s=0;
+    quiz.forEach((item,i)=>{
+      const sel = document.querySelector(`input[name="${quizId}_q${i}"]:checked`);
+      const out = document.getElementById(`${quizId}_e${i}`);
+      if(!sel){ out.innerHTML = `<span class="bad">Choose an answer — اختاري إجابة</span>`; return; }
+      const v=Number(sel.value);
+      if(v===item.ans){ s++; out.innerHTML = `<span class="ok">Correct ✅</span><div class="tiny"><span class="k">EN:</span> ${item.whyEn}<br><span class="k">AR:</span> ${item.whyAr}</div>`; }
+      else{ out.innerHTML = `<span class="bad">Wrong ❌</span><div class="tiny"><span class="k">EN:</span> ${item.whyEn}<br><span class="k">AR:</span> ${item.whyAr}</div>`; }
+    });
+    document.getElementById(`${quizId}_score`).textContent = `Score: ${s} / ${quiz.length}`;
+  }
+
+  function reset(quizId){
+    quiz.forEach((_,i)=>{
+      document.querySelectorAll(`input[name="${quizId}_q${i}"]`).forEach(x=>x.checked=false);
+      document.getElementById(`${quizId}_e${i}`).textContent="";
+    });
+    document.getElementById(`${quizId}_score`).textContent = `Score: 0 / ${quiz.length}`;
+  }
+
+  // ---------- Navigation ----------
+  function renderTabs(activeId){
+    clear(tabsEl);
+    modules.forEach(m=>{
+      const b = el("button",{class:"tab"+(m.id===activeId?" active":""), onclick:()=>navigate(m.id)}, m.name);
+      tabsEl.appendChild(b);
+    });
+  }
+  function navigate(id){
+    const m = modules.find(x=>x.id===id) || modules[0];
+    renderTabs(m.id);
+    clear(contentEl); clear(sideEl);
+    contentEl.appendChild(m.render());
+    sideEl.appendChild(m.side());
+  }
+
+  navigate("validation");
+</script>
+</body>
+</html>
